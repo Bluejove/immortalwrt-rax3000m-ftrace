@@ -1,0 +1,106 @@
+name: Build ImmortalWrt 25.12.2 RAX3000M eMMC (ftrace)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "configs/**"
+      - "files/**"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout build recipe
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential clang flex bison g++ gawk gettext git \
+            libncurses-dev libssl-dev libelf-dev python3-setuptools \
+            python3-pyelftools rsync swig unzip zlib1g-dev file wget \
+            curl bc ccache time xsltproc subversion libgmp3-dev libmpc-dev
+
+      - name: Fetch ImmortalWrt 25.12.2
+        run: |
+          git clone --depth 1 --branch v25.12.2 \
+            https://github.com/immortalwrt/immortalwrt.git immortalwrt
+
+      - name: Add Vantage theme
+        run: |
+          git clone --depth 1 \
+            https://github.com/anothaDev/luci-theme-vantage.git /tmp/vantage
+          cp -a /tmp/vantage/luci-theme-vantage \
+            immortalwrt/package/luci-theme-vantage
+          test -f immortalwrt/package/luci-theme-vantage/Makefile
+
+      - name: Configure
+        working-directory: immortalwrt
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+          cp ../configs/rax3000m.config .config
+          make defconfig
+          grep -E \
+            '^CONFIG_(TARGET_DEVICE_mediatek_filogic_DEVICE_cmcc_rax3000m|KERNEL_FUNCTION_TRACER|KERNEL_DYNAMIC_FTRACE|KERNEL_DEBUG_INFO_BTF|PACKAGE_luci-theme-vantage)=' \
+            .config
+
+      - name: Download sources
+        working-directory: immortalwrt
+        run: make download -j"$(nproc)"
+
+      - name: Build firmware
+        working-directory: immortalwrt
+        run: |
+          set -o pipefail
+          make -j"$(nproc)" 2>&1 | tee build.log
+
+      - name: Verify kernel tracing
+        working-directory: immortalwrt
+        run: |
+          kconfig="$(find build_dir/target-*/linux-*/linux-* -maxdepth 1 -name .config -print -quit)"
+          test -n "$kconfig"
+          grep -E \
+            '^CONFIG_(FUNCTION_TRACER|DYNAMIC_FTRACE|DYNAMIC_FTRACE_WITH_DIRECT_CALLS|DEBUG_INFO_BTF)=y' \
+            "$kconfig"
+
+      - name: Collect artifacts
+        working-directory: immortalwrt
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          img="$(find bin/targets/mediatek/filogic -maxdepth 1 \
+            -name '*cmcc_rax3000m*squashfs-sysupgrade.itb' -print -quit)"
+          test -n "$img"
+          cp "$img" "$GITHUB_WORKSPACE/dist/firmware.itb"
+          (cd "$GITHUB_WORKSPACE/dist" && sha256sum firmware.itb > firmware.itb.sha256)
+          cp .config "$GITHUB_WORKSPACE/dist/build.config"
+          kconfig="$(find build_dir/target-*/linux-*/linux-* -maxdepth 1 -name .config -print -quit)"
+          cp "$kconfig" "$GITHUB_WORKSPACE/dist/kernel.config"
+          ls -lh "$GITHUB_WORKSPACE/dist"
+
+      - name: Upload build log on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ github.run_id }}
+          path: immortalwrt/build.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: immortalwrt-25.12.2-cmcc_rax3000m-ftrace
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

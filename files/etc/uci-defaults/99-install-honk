@@ -1,0 +1,24 @@
+#!/bin/sh
+# Install honk from the APKs bundled in this image on first boot.
+[ -d /usr/share/honk-apk ] || exit 0
+
+if apk info -e honk >/dev/null 2>&1; then
+	rm -rf /usr/share/honk-apk
+	exit 0
+fi
+
+apk add \
+	/usr/share/honk-apk/vmlinux-btf-builtin-*.apk \
+	/usr/share/honk-apk/honk-*.apk \
+	/usr/share/honk-apk/luci-lib-daeuniverse-*.apk \
+	/usr/share/honk-apk/luci-app-honk-*.apk ||
+	apk add --allow-untrusted \
+		/usr/share/honk-apk/vmlinux-btf-builtin-*.apk \
+		/usr/share/honk-apk/honk-*.apk \
+		/usr/share/honk-apk/luci-lib-daeuniverse-*.apk \
+		/usr/share/honk-apk/luci-app-honk-*.apk ||
+	exit 1
+
+/etc/init.d/honk enable
+rm -rf /usr/share/honk-apk
+exit 0
