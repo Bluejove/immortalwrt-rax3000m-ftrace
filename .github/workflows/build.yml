@@ -44,6 +44,13 @@ jobs:
             immortalwrt/package/luci-theme-vantage
           test -f immortalwrt/package/luci-theme-vantage/Makefile
 
+      - name: Add files overlay
+        run: |
+          mkdir -p immortalwrt/files
+          cp -a files/. immortalwrt/files/
+          test -x immortalwrt/files/etc/uci-defaults/99-install-honk
+          test -f immortalwrt/files/usr/share/honk-apk/honk-0.1.0_beta7-r1.apk
+
       - name: Configure
         working-directory: immortalwrt
         run: |
