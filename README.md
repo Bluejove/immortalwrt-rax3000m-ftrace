@@ -23,6 +23,7 @@ Additional packages embedded in the squashfs (rootfs enlarged to 96 MiB):
   cdc-mbim, qmi_wwan, rndis_host, huawei_cdc_ncm, usbserial,
   usb_wwan, option, cdc-acm
 - Tailscale + LuCI app + 中文语言包 (`kmod-tun` already included)
+- `exfat-fsck` for the USB exFAT disk
 
 ## Build
 
