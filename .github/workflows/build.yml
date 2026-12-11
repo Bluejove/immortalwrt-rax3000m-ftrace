@@ -61,6 +61,9 @@ jobs:
           grep -E \
             '^CONFIG_(TARGET_DEVICE_mediatek_filogic_DEVICE_cmcc_rax3000m|KERNEL_FUNCTION_TRACER|KERNEL_DYNAMIC_FTRACE|KERNEL_DEBUG_INFO_BTF|PACKAGE_luci-theme-vantage)=' \
             .config
+          grep -E \
+            '^CONFIG_KERNEL_(USB_USBNET|USB_WDM|USB_NET_CDCETHER|USB_NET_CDC_NCM|USB_NET_CDC_MBIM|USB_NET_QMI_WWAN|USB_NET_RNDIS_HOST|USB_NET_HUAWEI_CDC_NCM|USB_SERIAL|USB_SERIAL_WWAN|USB_SERIAL_OPTION|USB_ACM)=' \
+            .config
 
       - name: Download sources
         working-directory: immortalwrt
@@ -79,6 +82,9 @@ jobs:
           test -n "$kconfig"
           grep -E \
             '^CONFIG_(FUNCTION_TRACER|DYNAMIC_FTRACE|DYNAMIC_FTRACE_WITH_DIRECT_CALLS|DEBUG_INFO_BTF)=y' \
+            "$kconfig"
+          grep -E \
+            '^CONFIG_(USB_USBNET|USB_WDM|USB_NET_CDCETHER|USB_NET_CDC_NCM|USB_NET_CDC_MBIM|USB_NET_QMI_WWAN|USB_NET_RNDIS_HOST|USB_NET_HUAWEI_CDC_NCM|USB_SERIAL|USB_SERIAL_WWAN|USB_SERIAL_OPTION|USB_ACM)=y' \
             "$kconfig"
 
       - name: Collect artifacts
