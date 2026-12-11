@@ -64,6 +64,9 @@ jobs:
           grep -E \
             '^CONFIG_(PACKAGE_(samba4-server|samba4-libs|luci-app-samba4|hd-idle|luci-app-hd-idle|smartmontools|luci-app-wol|etherwake|modemmanager|luci-proto-modemmanager|usb-modeswitch|usbids|kmod-usb-net|kmod-usb-wdm|kmod-usb-net-cdc-ether|kmod-usb-net-cdc-ncm|kmod-usb-net-cdc-mbim|kmod-usb-net-qmi-wwan|kmod-usb-net-rndis|kmod-usb-net-huawei-cdc-ncm|kmod-usb-serial|kmod-usb-serial-option|kmod-usb-acm)|TARGET_ROOTFS_PARTSIZE)=' \
             .config
+          grep -E \
+            '^CONFIG_PACKAGE_(tailscale|luci-app-tailscale-community|luci-i18n-tailscale-community-zh-cn)=y' \
+            .config
 
       - name: Download sources
         working-directory: immortalwrt
