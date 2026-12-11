@@ -51,6 +51,23 @@ jobs:
           test -x immortalwrt/files/etc/uci-defaults/99-install-honk
           test -f immortalwrt/files/usr/share/honk-apk/honk-0.1.0_beta7-r1.apk
 
+      - name: Enable USB modem kernel drivers
+        run: |
+          cfg=immortalwrt/target/linux/generic/config-6.12
+          for sym in USB_USBNET USB_WDM USB_NET_CDCETHER USB_NET_CDC_NCM \
+                     USB_NET_CDC_MBIM USB_NET_QMI_WWAN USB_NET_RNDIS_HOST \
+                     USB_NET_HUAWEI_CDC_NCM USB_SERIAL USB_SERIAL_WWAN \
+                     USB_SERIAL_OPTION USB_ACM; do
+            if grep -q "^# CONFIG_${sym} is not set$" "$cfg"; then
+              sed -i "s/^# CONFIG_${sym} is not set$/CONFIG_${sym}=y/" "$cfg"
+            elif ! grep -q "^CONFIG_${sym}=" "$cfg"; then
+              echo "CONFIG_${sym}=y" >> "$cfg"
+            fi
+          done
+          grep -E \
+            '^CONFIG_(USB_USBNET|USB_WDM|USB_NET_CDCETHER|USB_NET_CDC_NCM|USB_NET_CDC_MBIM|USB_NET_QMI_WWAN|USB_NET_RNDIS_HOST|USB_NET_HUAWEI_CDC_NCM|USB_SERIAL|USB_SERIAL_WWAN|USB_SERIAL_OPTION|USB_ACM)=y' \
+            "$cfg"
+
       - name: Configure
         working-directory: immortalwrt
         run: |
@@ -59,10 +76,7 @@ jobs:
           cp ../configs/rax3000m.config .config
           make defconfig
           grep -E \
-            '^CONFIG_(TARGET_DEVICE_mediatek_filogic_DEVICE_cmcc_rax3000m|KERNEL_FUNCTION_TRACER|KERNEL_DYNAMIC_FTRACE|KERNEL_DEBUG_INFO_BTF|PACKAGE_luci-theme-vantage)=' \
-            .config
-          grep -E \
-            '^CONFIG_KERNEL_(USB_USBNET|USB_WDM|USB_NET_CDCETHER|USB_NET_CDC_NCM|USB_NET_CDC_MBIM|USB_NET_QMI_WWAN|USB_NET_RNDIS_HOST|USB_NET_HUAWEI_CDC_NCM|USB_SERIAL|USB_SERIAL_WWAN|USB_SERIAL_OPTION|USB_ACM)=' \
+            '^CONFIG_(TARGET_mediatek_filogic_DEVICE_cmcc_rax3000m|KERNEL_FUNCTION_TRACER|KERNEL_DYNAMIC_FTRACE|KERNEL_DEBUG_INFO_BTF|PACKAGE_luci-theme-vantage)=' \
             .config
 
       - name: Download sources
