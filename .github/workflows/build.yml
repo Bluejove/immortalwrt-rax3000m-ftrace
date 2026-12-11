@@ -51,23 +51,6 @@ jobs:
           test -x immortalwrt/files/etc/uci-defaults/99-install-honk
           test -f immortalwrt/files/usr/share/honk-apk/honk-0.1.0_beta7-r1.apk
 
-      - name: Enable USB modem kernel drivers
-        run: |
-          cfg=immortalwrt/target/linux/generic/config-6.12
-          for sym in USB_USBNET USB_WDM USB_NET_CDCETHER USB_NET_CDC_NCM \
-                     USB_NET_CDC_MBIM USB_NET_QMI_WWAN USB_NET_RNDIS_HOST \
-                     USB_NET_HUAWEI_CDC_NCM USB_SERIAL USB_SERIAL_WWAN \
-                     USB_SERIAL_OPTION USB_ACM; do
-            if grep -q "^# CONFIG_${sym} is not set$" "$cfg"; then
-              sed -i "s/^# CONFIG_${sym} is not set$/CONFIG_${sym}=y/" "$cfg"
-            elif ! grep -q "^CONFIG_${sym}=" "$cfg"; then
-              echo "CONFIG_${sym}=y" >> "$cfg"
-            fi
-          done
-          grep -E \
-            '^CONFIG_(USB_USBNET|USB_WDM|USB_NET_CDCETHER|USB_NET_CDC_NCM|USB_NET_CDC_MBIM|USB_NET_QMI_WWAN|USB_NET_RNDIS_HOST|USB_NET_HUAWEI_CDC_NCM|USB_SERIAL|USB_SERIAL_WWAN|USB_SERIAL_OPTION|USB_ACM)=y' \
-            "$cfg"
-
       - name: Configure
         working-directory: immortalwrt
         run: |
@@ -77,6 +60,9 @@ jobs:
           make defconfig
           grep -E \
             '^CONFIG_(TARGET_mediatek_filogic_DEVICE_cmcc_rax3000m|KERNEL_FUNCTION_TRACER|KERNEL_DYNAMIC_FTRACE|KERNEL_DEBUG_INFO_BTF|PACKAGE_luci-theme-vantage)=' \
+            .config
+          grep -E \
+            '^CONFIG_(PACKAGE_(samba4-server|samba4-libs|luci-app-samba4|hd-idle|luci-app-hd-idle|smartmontools|luci-app-wol|etherwake|modemmanager|luci-proto-modemmanager|usb-modeswitch|usbids|kmod-usb-net|kmod-usb-wdm|kmod-usb-net-cdc-ether|kmod-usb-net-cdc-ncm|kmod-usb-net-cdc-mbim|kmod-usb-net-qmi-wwan|kmod-usb-net-rndis|kmod-usb-net-huawei-cdc-ncm|kmod-usb-serial|kmod-usb-serial-option|kmod-usb-acm)|TARGET_ROOTFS_PARTSIZE)=' \
             .config
 
       - name: Download sources
@@ -98,8 +84,10 @@ jobs:
             '^CONFIG_(FUNCTION_TRACER|DYNAMIC_FTRACE|DYNAMIC_FTRACE_WITH_DIRECT_CALLS|DEBUG_INFO_BTF)=y' \
             "$kconfig"
           grep -E \
-            '^CONFIG_(USB_USBNET|USB_WDM|USB_NET_CDCETHER|USB_NET_CDC_NCM|USB_NET_CDC_MBIM|USB_NET_QMI_WWAN|USB_NET_RNDIS_HOST|USB_NET_HUAWEI_CDC_NCM|USB_SERIAL|USB_SERIAL_WWAN|USB_SERIAL_OPTION|USB_ACM)=y' \
+            '^CONFIG_(USB_USBNET|USB_WDM|USB_NET_CDCETHER|USB_NET_CDC_NCM|USB_NET_CDC_MBIM|USB_NET_QMI_WWAN|USB_NET_RNDIS_HOST|USB_NET_HUAWEI_CDC_NCM|USB_SERIAL|USB_SERIAL_WWAN|USB_SERIAL_OPTION|USB_ACM)=m' \
             "$kconfig"
+          ls bin/targets/mediatek/filogic/packages/kmod-usb-net-qmi-wwan-*.apk
+          ls bin/targets/mediatek/filogic/packages/kmod-usb-serial-option-*.apk
 
       - name: Collect artifacts
         working-directory: immortalwrt

@@ -12,6 +12,17 @@ The image also bundles the Vantage LuCI theme and the honk / luci-app-honk
 APKs from the daeuniverse feed. A first-boot script installs those APKs, so
 `/etc/honk` and `/etc/config/honk` survive a normal `sysupgrade`.
 
+Additional packages embedded in the squashfs (rootfs enlarged to 96 MiB):
+
+- Samba4 server + LuCI app (LAN sharing)
+- `hd-idle` + LuCI app (A2)
+- `smartmontools` (A8)
+- `luci-app-wol` + `etherwake` (B1)
+- ModemManager + LuCI protocol + usb-modeswitch/usbids (F3)
+- USB modem kernel modules: usbnet, cdc-wdm, cdc-ether, cdc-ncm,
+  cdc-mbim, qmi_wwan, rndis_host, huawei_cdc_ncm, usbserial,
+  usb_wwan, option, cdc-acm
+
 ## Build
 
 Run the **Build ImmortalWrt 25.12.2 RAX3000M eMMC (ftrace)** workflow.
