@@ -1,0 +1,10 @@
+#!/bin/sh
+# Put your custom commands here that should be executed once
+# the system init finished. By default this file does nothing.
+
+# honk needs tracefs at /sys/kernel/tracing for UDP flow tracing.
+[ -d /sys/kernel/tracing ] || mkdir -p /sys/kernel/tracing
+grep -qs " /sys/kernel/tracing " /proc/mounts || \
+	mount -t tracefs tracefs /sys/kernel/tracing
+
+exit 0
