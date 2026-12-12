@@ -63,7 +63,7 @@ jobs:
             '^CONFIG_(TARGET_mediatek_filogic_DEVICE_cmcc_rax3000m|KERNEL_FUNCTION_TRACER|KERNEL_DYNAMIC_FTRACE|KERNEL_DEBUG_INFO_BTF|PACKAGE_luci-theme-vantage)=' \
             .config
           grep -E \
-            '^CONFIG_(PACKAGE_(samba4-server|samba4-libs|luci-app-samba4|hd-idle|luci-app-hd-idle|smartmontools|luci-app-wol|etherwake|modemmanager|luci-proto-modemmanager|usb-modeswitch|usbids|kmod-usb-net|kmod-usb-wdm|kmod-usb-net-cdc-ether|kmod-usb-net-cdc-ncm|kmod-usb-net-cdc-mbim|kmod-usb-net-qmi-wwan|kmod-usb-net-rndis|kmod-usb-net-huawei-cdc-ncm|kmod-usb-serial|kmod-usb-serial-option|kmod-usb-acm)|TARGET_ROOTFS_PARTSIZE)=' \
+            '^CONFIG_(PACKAGE_(samba4-server|samba4-libs|luci-app-samba4|hd-idle|luci-app-hd-idle|smartmontools|luci-app-wol|etherwake|kmod-usb-net|kmod-usb-net-cdc-ether|kmod-usb-net-cdc-ncm|kmod-usb-net-rndis|kmod-usb-serial|kmod-usb-acm)|TARGET_ROOTFS_PARTSIZE)=' \
             .config
           grep -E \
             '^CONFIG_PACKAGE_(tailscale|luci-app-tailscale-community|luci-i18n-tailscale-community-zh-cn|exfat-fsck)=y' \
@@ -88,10 +88,8 @@ jobs:
             '^CONFIG_(FUNCTION_TRACER|DYNAMIC_FTRACE|DYNAMIC_FTRACE_WITH_DIRECT_CALLS|DEBUG_INFO_BTF)=y' \
             "$kconfig"
           grep -E \
-            '^CONFIG_(USB_USBNET|USB_WDM|USB_NET_CDCETHER|USB_NET_CDC_NCM|USB_NET_CDC_MBIM|USB_NET_QMI_WWAN|USB_NET_RNDIS_HOST|USB_NET_HUAWEI_CDC_NCM|USB_SERIAL|USB_SERIAL_WWAN|USB_SERIAL_OPTION|USB_ACM)=m' \
+            '^CONFIG_(USB_USBNET|USB_NET_CDCETHER|USB_NET_CDC_NCM|USB_NET_RNDIS_HOST|USB_SERIAL|USB_ACM)=m' \
             "$kconfig"
-          ls bin/targets/mediatek/filogic/packages/kmod-usb-net-qmi-wwan-*.apk
-          ls bin/targets/mediatek/filogic/packages/kmod-usb-serial-option-*.apk
 
       - name: Collect artifacts
         working-directory: immortalwrt

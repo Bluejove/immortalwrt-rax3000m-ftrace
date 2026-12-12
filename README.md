@@ -18,10 +18,8 @@ Additional packages embedded in the squashfs (rootfs enlarged to 96 MiB):
 - `hd-idle` + LuCI app (A2)
 - `smartmontools` (A8)
 - `luci-app-wol` + `etherwake` (B1)
-- ModemManager + LuCI protocol + usb-modeswitch/usbids (F3)
-- USB modem kernel modules: usbnet, cdc-wdm, cdc-ether, cdc-ncm,
-  cdc-mbim, qmi_wwan, rndis_host, huawei_cdc_ncm, usbserial,
-  usb_wwan, option, cdc-acm
+- USB networking/serial modules: usbnet, cdc-ether, cdc-ncm,
+  rndis_host, usbserial, cdc-acm (phone tethering / USB Ethernet / serial)
 - Tailscale + LuCI app + 中文语言包 (`kmod-tun` already included)
 - `exfat-fsck` for the USB exFAT disk
 
